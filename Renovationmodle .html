@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pre-Sale Renovation & Consultation Analysis</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f6f7f6',
+                            100: '#e7ebe8',
+                            200: '#ced6d1',
+                            300: '#abb7b0',
+                            400: '#829389',
+                            500: '#5f7367',
+                            600: '#4a5b51',
+                            700: '#3d4a43',
+                            800: '#333e38',
+                            900: '#2b332f',
+                        },
+                        accent: '#d97757'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            max-height: 400px;
+            min-height: 300px;
+        }
+        
+        .nav-btn.active {
+            background-color: #5f7367;
+            color: white;
+            border-color: #5f7367;
+        }
+        
+        body {
+            background-color: #fbfbf9;
+            color: #2b332f;
+        }
+    </style>
+</head>
+<body class="antialiased font-sans flex flex-col min-h-screen">
+
+<!-- Chosen Palette: Warm Neutrals with Sage Green (brand) and Terracotta Accent (accent). Provides a premium, calming, real-estate focused aesthetic. -->
+<!-- Application Structure Plan: The SPA is structured into three main interactive sections. 1. Market Context (Why renovate?), 2. Interactive Company Dashboard (Deep dive into the top 3 companies via a selector and dynamic text/radar chart), 3. Comparative Analytics (Side-by-side cost vs ROI comparison). This allows users to first understand the general value proposition, explore individual providers at their own pace, and finally make a data-driven comparison. -->
+<!-- Visualization & Content Choices: 1. Horizontal Bar Chart for General ROI (Goal: Inform; Library: Chart.js; Justification: Easy to read rankings). 2. Dynamic Text & Radar Chart for Company Profiles (Goal: Organize & Compare multi-dimensional traits like speed, cost, quality; Library: Vanilla JS & Chart.js; Justification: Highly interactive, shows tradeoffs perfectly). 3. Grouped Bar Chart for Cost vs ROI (Goal: Compare; Library: Chart.js; Justification: Direct side-by-side quantitative comparison). -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-brand-900 text-brand-50 py-16 px-6 sm:px-12 border-b-8 border-accent">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="text-4xl md:text-5xl font-serif font-bold mb-4 tracking-tight">Maximizing Property Value: Top Pre-Sale Renovation Partners</h1>
+            <p class="text-lg md:text-xl text-brand-200 max-w-3xl leading-relaxed">
+                An interactive analysis of the top three companies specializing in pre-sale property improvements and strategic design consultations. Explore market benchmarks, company profiles, and comparative metrics to determine the best partner for high-ROI property updates.
+            </p>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        
+        <section class="py-16 px-6 sm:px-12 max-w-7xl mx-auto">
+            <div class="mb-10 text-center max-w-3xl mx-auto">
+                <h2 class="text-3xl font-serif font-bold text-brand-800 mb-4">The Impact of Pre-Sale Consultations</h2>
+                <p class="text-brand-600 leading-relaxed">
+                    This section provides critical context for the real estate improvement market. Before selecting a partner, it is vital to understand which specific renovations historically yield the highest Return on Investment (ROI). The visualization below highlights average market returns for common pre-sale updates, demonstrating why targeted consultations are essential to avoid overcapitalization.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-brand-100 flex flex-col md:flex-row items-center gap-8">
+                <div class="w-full md:w-1/3 space-y-4">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">📈</span>
+                        <div>
+                            <h3 class="font-bold text-brand-900 text-lg">Strategic Focus</h3>
+                            <p class="text-sm text-brand-600">Minor cosmetic updates consistently outperform major structural overhauls in terms of percentage return.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">💡</span>
+                        <div>
+                            <h3 class="font-bold text-brand-900 text-lg">The Consultation Edge</h3>
+                            <p class="text-sm text-brand-600">Expert consultants identify exactly which subset of these high-ROI projects will benefit a specific property, saving time and capital.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full md:w-2/3">
+                    <div class="chart-container">
+                        <canvas id="marketRoiChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-16 px-6 sm:px-12 bg-brand-50 border-y border-brand-200">
+            <div class="max-w-7xl mx-auto">
+                <div class="mb-10 text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl font-serif font-bold text-brand-800 mb-4">Top Provider Explorer</h2>
+                    <p class="text-brand-600 leading-relaxed">
+                        Interact with the dashboard below to explore the detailed profiles of our top three recommended pre-sale renovation companies. Select a company to view their specific service focus, consultation approach, and a multi-dimensional analysis of their operational strengths (Speed, Affordability, Quality, and ROI).
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    
+                    <div class="lg:col-span-3 flex flex-row lg:flex-col gap-3 overflow-x-auto pb-4 lg:pb-0">
+                        <button id="btn-valumax" class="nav-btn active flex-shrink-0 text-left px-5 py-4 rounded-xl border-2 border-brand-200 font-bold transition-all hover:bg-brand-100 hover:border-brand-300">
+                            <span class="block text-xl mb-1">ValuMax Prep</span>
+                            <span class="block text-xs font-normal opacity-80">Pay-at-Close Model</span>
+                        </button>
+                        <button id="btn-curbappeal" class="nav-btn flex-shrink-0 text-left px-5 py-4 rounded-xl border-2 border-brand-200 font-bold text-brand-700 transition-all hover:bg-brand-100 hover:border-brand-300">
+                            <span class="block text-xl mb-1">CurbAppeal Pros</span>
+                            <span class="block text-xs font-normal opacity-80">Speed & Cosmetics</span>
+                        </button>
+                        <button id="btn-structural" class="nav-btn flex-shrink-0 text-left px-5 py-4 rounded-xl border-2 border-brand-200 font-bold text-brand-700 transition-all hover:bg-brand-100 hover:border-brand-300">
+                            <span class="block text-xl mb-1">Elevate Design</span>
+                            <span class="block text-xs font-normal opacity-80">Premium Overhauls</span>
+                        </button>
+                    </div>
+
+                    <div class="lg:col-span-9 bg-white p-6 md:p-10 rounded-2xl shadow-md border border-brand-100">
+                        <div class="flex flex-col md:flex-row gap-10">
+                            
+                            <div class="w-full md:w-1/2 flex flex-col justify-center">
+                                <div class="inline-block bg-accent text-white text-xs font-bold px-3 py-1 rounded-full mb-4 w-max" id="company-tag">Pay-at-Close Model</div>
+                                <h3 class="text-3xl font-bold text-brand-900 mb-4" id="company-name">ValuMax Prep</h3>
+                                <p class="text-brand-600 mb-6 leading-relaxed" id="company-desc">
+                                    ValuMax specializes in a "pay at settlement" model, removing upfront friction for sellers. Their initial consultation is deeply analytical, focusing on algorithmic ROI projections based on current neighborhood comparables.
+                                </p>
+                                
+                                <h4 class="font-bold text-brand-800 mb-3 border-b border-brand-100 pb-2">Consultation & Core Services</h4>
+                                <ul class="space-y-2 mb-6" id="company-services">
+                                    <li class="flex items-center gap-2 text-sm text-brand-700"><span class="text-accent">✔</span> Deep Comparative Market Analysis</li>
+                                    <li class="flex items-center gap-2 text-sm text-brand-700"><span class="text-accent">✔</span> Full Project Management</li>
+                                    <li class="flex items-center gap-2 text-sm text-brand-700"><span class="text-accent">✔</span> Deferred Payment Structures</li>
+                                    <li class="flex items-center gap-2 text-sm text-brand-700"><span class="text-accent">✔</span> Professional Staging</li>
+                                </ul>
+
+                                <div class="bg-brand-50 p-4 rounded-lg border border-brand-100">
+                                    <p class="text-sm font-bold text-brand-800">Ideal Client:</p>
+                                    <p class="text-sm text-brand-600 mt-1" id="company-ideal">Homeowners who are asset-rich but cash-poor, looking to maximize final sale price without out-of-pocket expenses.</p>
+                                </div>
+                            </div>
+
+                            <div class="w-full md:w-1/2 flex flex-col justify-center items-center">
+                                <h4 class="font-bold text-brand-800 mb-2 text-center">Operational Footprint</h4>
+                                <p class="text-xs text-brand-500 text-center mb-6">Scale of 1-10 on key performance indicators.</p>
+                                <div class="chart-container w-full">
+                                    <canvas id="companyRadarChart"></canvas>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-16 px-6 sm:px-12 max-w-7xl mx-auto">
+            <div class="mb-10 text-center max-w-3xl mx-auto">
+                <h2 class="text-3xl font-serif font-bold text-brand-800 mb-4">Comparative Cost vs. Returns</h2>
+                <p class="text-brand-600 leading-relaxed">
+                    This final section provides a direct quantitative comparison of the three highlighted providers. By evaluating the average project cost against the projected average ROI percentage, users can make an informed decision aligning with their specific budget constraints and profit goals.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 md:p-10 rounded-2xl shadow-sm border border-brand-100">
+                <div class="chart-container" style="max-height: 450px; height: 50vh;">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-brand-100">
+                    <div class="pt-4 md:pt-0">
+                        <p class="text-sm text-brand-500 uppercase tracking-widest font-bold mb-1">Lowest Entry Cost</p>
+                        <p class="text-xl font-bold text-brand-900">CurbAppeal Pros</p>
+                    </div>
+                    <div class="pt-4 md:pt-0">
+                        <p class="text-sm text-brand-500 uppercase tracking-widest font-bold mb-1">Highest Avg ROI</p>
+                        <p class="text-xl font-bold text-brand-900">ValuMax Prep</p>
+                    </div>
+                    <div class="pt-4 md:pt-0">
+                        <p class="text-sm text-brand-500 uppercase tracking-widest font-bold mb-1">Best For Premium</p>
+                        <p class="text-xl font-bold text-brand-900">Elevate Design</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-brand-900 text-brand-300 py-10 text-center px-4">
+        <p class="mb-2">Interactive Data Application built for Property Improvement Analysis.</p>
+        <p class="text-sm">Data presented is for illustrative comparison purposes.</p>
+    </footer>
+
+    <script>
+        const appData = {
+            marketTrends: {
+                labels: ['Fresh Paint (Int/Ext)', 'Minor Kitchen Update', 'Landscaping/Curb', 'Minor Bath Update', 'Flooring/Carpet'],
+                roi: [108, 98, 95, 85, 70]
+            },
+            companies: {
+                valumax: {
+                    name: "ValuMax Prep",
+                    tag: "Pay-at-Close Model",
+                    desc: "ValuMax specializes in a 'pay at settlement' model, removing upfront friction for sellers. Their initial consultation is deeply analytical, focusing on algorithmic ROI projections based on current neighborhood comparables. They manage the entire process end-to-end.",
+                    services: [
+                        "Deep Comparative Market Analysis",
+                        "Full Project Management",
+                        "Deferred Payment Structures",
+                        "Professional Staging"
+                    ],
+                    ideal: "Homeowners who are asset-rich but cash-poor, looking to maximize final sale price without out-of-pocket expenses.",
+                    metrics: [8, 7, 9, 9], 
+                    avgCost: 25000,
+                    avgRoiPercentage: 115
+                },
+                curbappeal: {
+                    name: "CurbAppeal Pros",
+                    tag: "Speed & Cosmetics",
+                    desc: "Focused purely on the 'first impression' elements of a property. Their consultations identify the fastest, cheapest cosmetic fixes that dramatically improve listing photos and open house foot traffic. Highly efficient timelines.",
+                    services: [
+                        "Exterior Pressure Washing & Paint",
+                        "Rapid Landscaping & Mulch",
+                        "Entryway Modernization",
+                        "Decluttering Consultation"
+                    ],
+                    ideal: "Sellers on a tight timeline needing to list immediately, looking for quick wins under a strict budget.",
+                    metrics: [10, 9, 6, 7], 
+                    avgCost: 8500,
+                    avgRoiPercentage: 95
+                },
+                structural: {
+                    name: "Elevate Design",
+                    tag: "Premium Overhauls",
+                    desc: "A boutique firm handling medium to large pre-sale renovations. They bring an architectural approach to consultations, often suggesting removing walls, completely redesigning kitchens, or adding luxury finishes to target high-end buyers.",
+                    services: [
+                        "Architectural Layout Reviews",
+                        "Kitchen & Bath Gut Renovations",
+                        "High-End Fixture Sourcing",
+                        "Targeted Buyer Demographic Styling"
+                    ],
+                    ideal: "Owners of older properties in premium neighborhoods where buyers expect modern, turnkey luxury.",
+                    metrics: [4, 4, 10, 8], 
+                    avgCost: 65000,
+                    avgRoiPercentage: 80
+                }
+            }
+        };
+
+        Chart.defaults.font.family = "'Inter', 'system-ui', 'sans-serif'";
+        Chart.defaults.color = '#5f7367';
+
+        const ctxMarket = document.getElementById('marketRoiChart').getContext('2d');
+        new Chart(ctxMarket, {
+            type: 'bar',
+            data: {
+                labels: appData.marketTrends.labels,
+                datasets: [{
+                    label: 'Average ROI (%)',
+                    data: appData.marketTrends.roi,
+                    backgroundColor: '#d97757',
+                    borderRadius: 4,
+                    barPercentage: 0.7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.raw + '% Return on Investment';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: { color: '#e7ebe8' },
+                        title: { display: true, text: 'ROI Percentage (%)', font: { weight: 'bold' } }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { font: { weight: '500' } }
+                    }
+                }
+            }
+        });
+
+        const ctxRadar = document.getElementById('companyRadarChart').getContext('2d');
+        let radarChart = new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: ['Speed of Execution', 'Affordability', 'Premium Quality', 'Historical ROI'],
+                datasets: [{
+                    label: 'Company Performance',
+                    data: appData.companies.valumax.metrics,
+                    backgroundColor: 'rgba(74, 124, 89, 0.2)',
+                    borderColor: '#4A7C59',
+                    pointBackgroundColor: '#d97757',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#d97757',
+                    borderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: '#e7ebe8' },
+                        grid: { color: '#e7ebe8' },
+                        pointLabels: {
+                            font: { size: 12, weight: 'bold' },
+                            color: '#3d4a43'
+                        },
+                        ticks: {
+                            display: false,
+                            min: 0,
+                            max: 10
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        const btns = {
+            valumax: document.getElementById('btn-valumax'),
+            curbappeal: document.getElementById('btn-curbappeal'),
+            structural: document.getElementById('btn-structural')
+        };
+        
+        const domElements = {
+            name: document.getElementById('company-name'),
+            tag: document.getElementById('company-tag'),
+            desc: document.getElementById('company-desc'),
+            services: document.getElementById('company-services'),
+            ideal: document.getElementById('company-ideal')
+        };
+
+        function selectCompany(companyKey) {
+            Object.values(btns).forEach(btn => {
+                btn.classList.remove('active', 'text-white');
+                btn.classList.add('text-brand-700');
+            });
+            btns[companyKey].classList.add('active', 'text-white');
+            btns[companyKey].classList.remove('text-brand-700');
+
+            const data = appData.companies[companyKey];
+            
+            domElements.name.textContent = data.name;
+            domElements.tag.textContent = data.tag;
+            domElements.desc.textContent = data.desc;
+            domElements.ideal.textContent = data.ideal;
+            
+            domElements.services.innerHTML = '';
+            data.services.forEach(service => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center gap-2 text-sm text-brand-700';
+                li.innerHTML = `<span class="text-accent font-bold">✔</span> ${service}`;
+                domElements.services.appendChild(li);
+            });
+
+            radarChart.data.datasets[0].data = data.metrics;
+            radarChart.update();
+        }
+
+        btns.valumax.addEventListener('click', () => selectCompany('valumax'));
+        btns.curbappeal.addEventListener('click', () => selectCompany('curbappeal'));
+        btns.structural.addEventListener('click', () => selectCompany('structural'));
+
+        const ctxComparison = document.getElementById('comparisonChart').getContext('2d');
+        const companyKeys = Object.keys(appData.companies);
+        const compLabels = companyKeys.map(k => appData.companies[k].name);
+        const compCosts = companyKeys.map(k => appData.companies[k].avgCost);
+        const compRoi = companyKeys.map(k => appData.companies[k].avgRoiPercentage);
+
+        new Chart(ctxComparison, {
+            type: 'bar',
+            data: {
+                labels: compLabels,
+                datasets: [
+                    {
+                        label: 'Average Project Cost ($)',
+                        data: compCosts,
+                        backgroundColor: '#829389',
+                        yAxisID: 'y',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Average ROI (%)',
+                        data: compRoi,
+                        backgroundColor: '#d97757',
+                        yAxisID: 'y1',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.datasetIndex === 0) {
+                                    label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(context.raw);
+                                } else {
+                                    label += context.raw + '%';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { weight: 'bold' } }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: { display: true, text: 'Project Cost ($)' },
+                        grid: { color: '#e7ebe8' },
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + (value / 1000) + 'k';
+                            }
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: { display: true, text: 'ROI (%)' },
+                        grid: { drawOnChartArea: false },
+                        min: 0,
+                        max: 150
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
